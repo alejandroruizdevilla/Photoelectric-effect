@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Photoelectric Effect — Alejandro Ruiz de Villa Más</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="icon" href="runnymede-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="runnymede-logo.png">
+<style>
+  /* ============ RESET & BASE ============ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rc-navy: #002855;
+    --rc-navy-dark: #001a3a;
+    --rc-navy-light: #003d7a;
+    --rc-gold: #C8A951;
+    --rc-gold-light: #e0c872;
+    --rc-white: #ffffff;
+    --rc-cream: #f5f0e6;
+    --rc-red: #8B1A1A;
+    --photon-blue: #00b4ff;
+    --photon-violet: #9B59B6;
+    --electron-green: #2ECC71;
+    --warning-red: #E74C3C;
+    --text-main: #f0f0f0;
+    --text-muted: #a0b4cc;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--rc-navy-dark);
+    color: var(--text-main);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ============ SLIDE ENGINE ============ */
+  .slide-container { position: relative; width: 100%; height: 100%; }
+
+  .slide {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: calc(48px + 2vh) 6vw calc(52px + 2vh);
+    opacity: 0; transform: translateX(60px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    pointer-events: none; text-align: center;
+    background: linear-gradient(135deg, var(--rc-navy-dark) 0%, var(--rc-navy) 50%, var(--rc-navy-light) 100%);
+    z-index: 1; overflow-y: auto;
+  }
+
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .slide.exit-left { opacity: 0; transform: translateX(-60px); }
+  .slide.exit-right { opacity: 0; transform: translateX(60px); }
+
+  /* ============ TYPOGRAPHY ============ */
+  h1 { font-size: clamp(1.8rem, 4.5vw, 3.5rem); font-weight: 700; color: var(--rc-gold); margin-bottom: 0.3em; line-height: 1.15; }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 2.6rem); font-weight: 700; color: var(--rc-gold); margin-bottom: 0.4em; line-height: 1.2; }
+  h3 { font-size: clamp(1.1rem, 2.5vw, 1.8rem); font-weight: 600; color: var(--rc-gold-light); margin-bottom: 0.4em; }
+  p, li { font-size: clamp(0.9rem, 1.8vw, 1.3rem); line-height: 1.6; color: var(--text-main); }
+  .subtitle { font-size: clamp(0.85rem, 1.5vw, 1.15rem); color: var(--text-muted); margin-top: 0.5em; }
+  .emphasis { color: var(--rc-gold); font-weight: 600; }
+  .big-text { font-size: clamp(1.5rem, 3.5vw, 2.8rem); font-weight: 700; }
+  .quote { font-style: italic; color: var(--rc-cream); border-left: 3px solid var(--rc-gold); padding-left: 1em; margin-top: 1em; text-align: left; max-width: 600px; }
+
+  /* ============ SCHOOL HEADER ============ */
+  .school-header {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 48px;
+    background: linear-gradient(90deg, var(--rc-navy-dark), var(--rc-navy));
+    border-bottom: 2px solid var(--rc-gold);
+    display: flex; align-items: center;
+    padding: 0 20px; z-index: 100; gap: 12px;
+  }
+
+  .school-header .logo-img {
+    height: 34px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .school-header .student-name {
+    flex: 1; text-align: center;
+    font-size: 0.75rem; color: var(--rc-gold-light);
+    letter-spacing: 0.5px;
+  }
+
+  .school-header .motto {
+    font-size: 0.7rem; color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ============ NAVIGATION ============ */
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 52px;
+    background: rgba(0, 20, 50, 0.95);
+    border-top: 1px solid rgba(200, 169, 81, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-btn {
+    background: rgba(200, 169, 81, 0.15);
+    border: 1px solid var(--rc-gold); color: var(--rc-gold);
+    padding: 6px 20px; border-radius: 20px;
+    font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+  }
+
+  .nav-btn:hover { background: var(--rc-gold); color: var(--rc-navy-dark); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn:disabled:hover { background: rgba(200, 169, 81, 0.15); color: var(--rc-gold); }
+
+  .slide-counter { color: var(--text-muted); font-size: 0.8rem; min-width: 60px; text-align: center; }
+
+  .progress-bar {
+    position: fixed; bottom: 52px; left: 0;
+    height: 3px; background: var(--rc-gold);
+    transition: width 0.4s ease; z-index: 101;
+  }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 10px var(--rc-gold); } 50% { box-shadow: 0 0 30px var(--rc-gold), 0 0 60px rgba(200,169,81,0.3); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+  @keyframes spinIn { from { opacity: 0; transform: rotate(-180deg) scale(0.3); } to { opacity: 1; transform: rotate(0) scale(1); } }
+  @keyframes slideInLeft { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes confettiFall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+  .anim-item { opacity: 0; }
+  .slide.active .anim-item { animation: fadeInUp 0.6s ease forwards; }
+  .slide.active .anim-item:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .anim-item:nth-child(2) { animation-delay: 0.3s; }
+  .slide.active .anim-item:nth-child(3) { animation-delay: 0.5s; }
+  .slide.active .anim-item:nth-child(4) { animation-delay: 0.7s; }
+  .slide.active .anim-item:nth-child(5) { animation-delay: 0.9s; }
+  .slide.active .anim-item:nth-child(6) { animation-delay: 1.1s; }
+  .slide.active .anim-item:nth-child(7) { animation-delay: 1.3s; }
+
+  /* ============ CANVAS (particles) ============ */
+  #particleCanvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ============ INTERACTIVE ELEMENTS ============ */
+  .option-card {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(200,169,81,0.3);
+    border-radius: 12px; padding: 18px 28px; margin: 8px;
+    cursor: pointer; transition: all 0.3s;
+    font-size: clamp(1rem, 2vw, 1.3rem); min-width: 200px;
+  }
+
+  .option-card:hover { border-color: var(--rc-gold); background: rgba(200,169,81,0.1); transform: translateY(-2px); }
+  .option-card.wrong { border-color: var(--warning-red); background: rgba(231,76,60,0.15); }
+  .option-card.wrong::after { content: ' \2717'; color: var(--warning-red); font-weight: bold; }
+  .option-card.correct { border-color: var(--electron-green); background: rgba(46,204,113,0.15); animation: glow 1.5s ease infinite; }
+  .option-card.correct::after { content: ' \2713'; color: var(--electron-green); font-weight: bold; }
+  .options-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+
+  /* ============ EXPERIMENT CONTROLS ============ */
+  .experiment-box {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(200,169,81,0.2);
+    border-radius: 16px; padding: 24px;
+    width: min(92vw, 800px); margin-top: 16px;
+  }
+
+  .experiment-canvas {
+    width: 100%; height: 300px;
+    border-radius: 8px; background: #000a1a; display: block;
+  }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    margin-top: 14px; align-items: flex-start; justify-content: center;
+  }
+
+  .control-group { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; justify-content: flex-start; }
+  .control-group label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  input[type="range"] {
+    -webkit-appearance: none; width: 140px; height: 6px;
+    border-radius: 3px; background: rgba(255,255,255,0.15); outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--rc-gold); cursor: pointer;
+  }
+
+  .btn {
+    background: var(--rc-gold); color: var(--rc-navy-dark);
+    border: none; padding: 8px 22px; border-radius: 20px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    align-self: center;
+  }
+
+  .btn:hover { background: var(--rc-gold-light); transform: scale(1.05); }
+
+  .result-text {
+    text-align: center; margin-top: 10px;
+    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+    color: var(--rc-gold-light); min-height: 1.6em;
+  }
+
+  /* ============ TIMELINE ============ */
+  .timeline {
+    display: flex; align-items: flex-start;
+    gap: 0; margin: 20px 0;
+    position: relative; max-width: 700px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    top: 8px; left: 10%; right: 10%;
+    height: 3px;
+    background: var(--rc-gold); opacity: 0.3; z-index: 0;
+  }
+
+  .timeline-item {
+    flex: 1; text-align: center;
+    position: relative; z-index: 1; opacity: 0;
+  }
+
+  .slide.active .timeline-item { animation: fadeInUp 0.5s ease forwards; }
+  .slide.active .timeline-item:nth-child(2) { animation-delay: 0.3s; }
+  .slide.active .timeline-item:nth-child(3) { animation-delay: 0.6s; }
+  .slide.active .timeline-item:nth-child(4) { animation-delay: 0.9s; }
+  .slide.active .timeline-item:nth-child(5) { animation-delay: 1.2s; }
+
+  .timeline-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%; background: var(--rc-gold);
+    margin: 0 auto 8px;
+  }
+
+  .timeline-dot.highlight { width: 22px; height: 22px; animation: pulse 1.5s ease infinite; box-shadow: 0 0 15px var(--rc-gold); }
+  .timeline-year { font-weight: 700; font-size: 1rem; color: var(--rc-gold); }
+  .timeline-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* ============ FUN FACT ============ */
+  .fun-fact {
+    background: rgba(200,169,81,0.1);
+    border: 1px dashed var(--rc-gold);
+    border-radius: 10px; padding: 12px 20px;
+    margin-top: 16px; font-size: 0.9rem; max-width: 600px;
+  }
+
+  /* ============ SPLIT SCREEN ============ */
+  .split { display: flex; gap: 24px; width: min(90vw, 800px); margin-top: 16px; }
+
+  .split-panel {
+    flex: 1; background: rgba(0,0,0,0.25);
+    border-radius: 12px; padding: 18px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .split-panel h3 { font-size: 1rem; margin-bottom: 10px; }
+
+  /* ============ SPECTRUM BAR ============ */
+  .spectrum-bar {
+    width: min(80vw, 500px); height: 30px; border-radius: 15px;
+    background: linear-gradient(90deg, #ff0000, #ff7700, #ffff00, #00ff00, #0088ff, #0000ff, #8800ff);
+    margin: 16px auto; position: relative;
+  }
+
+  .spectrum-bar .label-left { position: absolute; left: 0; bottom: -22px; font-size: 0.75rem; color: var(--text-muted); }
+  .spectrum-bar .label-right { position: absolute; right: 0; bottom: -22px; font-size: 0.75rem; color: var(--text-muted); }
+
+  /* ============ FORMULA ============ */
+  .formula {
+    font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700;
+    color: var(--rc-gold); margin: 16px 0; letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(200,169,81,0.4);
+  }
+
+  .formula-explain { text-align: left; max-width: 400px; margin: 10px auto 0; }
+  .formula-explain div { font-size: 0.95rem; margin: 4px 0; color: var(--text-muted); }
+  .formula-explain span { color: var(--rc-gold); font-weight: 600; }
+
+  /* ============ APP ICONS ============ */
+  .app-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px; max-width: 600px; margin-top: 20px;
+  }
+
+  .app-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 16px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s;
+  }
+
+  .app-card:hover { border-color: var(--rc-gold); transform: translateY(-3px); }
+  .app-icon { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+  .app-label { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* ============ CHECKLIST ============ */
+  .checklist { text-align: left; max-width: 550px; }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin: 10px 0; font-size: clamp(0.85rem, 1.5vw, 1.05rem); opacity: 0;
+  }
+
+  .slide.active .check-item { animation: fadeInUp 0.4s ease forwards; }
+  .slide.active .check-item:nth-child(1) { animation-delay: 0.2s; }
+  .slide.active .check-item:nth-child(2) { animation-delay: 0.5s; }
+  .slide.active .check-item:nth-child(3) { animation-delay: 0.8s; }
+  .slide.active .check-item:nth-child(4) { animation-delay: 1.1s; }
+  .slide.active .check-item:nth-child(5) { animation-delay: 1.4s; }
+  .slide.active .check-item:nth-child(6) { animation-delay: 1.7s; }
+
+  .check-mark { color: var(--electron-green); font-weight: bold; font-size: 1.1em; min-width: 20px; }
+
+  /* ============ CONFETTI ============ */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px;
+    z-index: 200; pointer-events: none;
+    animation: confettiFall 3s ease forwards;
+  }
+
+  /* ============ AUTHOR LINE ============ */
+  .author { font-size: 0.85rem; color: var(--text-muted); margin-top: 12px; }
+
+  /* ============ BLACK HOLE BG ============ */
+  .slide-blackhole-bg {
+    background: linear-gradient(135deg, rgba(0,10,30,0.85) 0%, rgba(0,20,60,0.75) 50%, rgba(0,10,30,0.85) 100%),
+                url('blackhole.gif') center center / cover no-repeat !important;
+  }
+
+  /* ============ EINSTEIN PORTRAIT ============ */
+  .einstein-img {
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 15%;
+    border: 3px solid var(--rc-gold);
+    box-shadow: 0 0 30px rgba(200,169,81,0.4);
+    margin-bottom: 12px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 600px) {
+    .split { flex-direction: column; }
+    .school-header .motto { display: none; }
+    .timeline { flex-direction: column; gap: 12px; }
+    .timeline-line { display: none; }
+    .einstein-img { width: 100px; height: 100px; }
+    .experiment-canvas { height: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======== PARTICLE CANVAS ======== -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ======== SCHOOL HEADER ======== -->
+<div class="school-header">
+  <img src="runnymede-logo.png" alt="Runnymede College" class="logo-img">
+  <span class="student-name">Alejandro Ruiz de Villa M&aacute;s Y6.3</span>
+  <span class="motto">Delight &middot; Ornament &middot; Ability</span>
+</div>
+
+<!-- ======== PROGRESS BAR ======== -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ======== SLIDES ======== -->
+<div class="slide-container" id="slideContainer">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide active" data-slide="0">
+    <img src="einstein.png" alt="Albert Einstein" class="einstein-img anim-item">
+    <h1 class="anim-item" style="font-size:clamp(1.6rem,4vw,3rem)">The Nobel Prize Einstein<br><span style="color:var(--rc-cream)">DIDN'T</span> Expect</h1>
+    <p class="subtitle anim-item">A story about light, metal, and a revolution in physics</p>
+    <div class="author anim-item">By <strong style="color:var(--rc-gold)">Alejandro Ruiz de Villa M&aacute;s</strong> &middot; Y6.3</div>
+    <p class="anim-item" style="margin-top:30px;font-size:0.8rem;color:var(--text-muted)">Press &rarr; or click Next to begin</p>
+  </div>
+
+  <!-- SLIDE 2: MEET EINSTEIN -->
+  <div class="slide" data-slide="1">
+    <h2 class="anim-item">Meet Albert Einstein</h2>
+    <div class="timeline anim-item">
+      <div class="timeline-line"></div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">1879</div>
+        <div class="timeline-label">Born in Ulm,<br>Germany</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot highlight"></div>
+        <div class="timeline-year">1905</div>
+        <div class="timeline-label">&#10024; Miracle Year</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">1921</div>
+        <div class="timeline-label">Nobel Prize</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">1955</div>
+        <div class="timeline-label">Dies in Princeton</div>
+      </div>
+    </div>
+    <div class="fun-fact anim-item">&#128161; He failed his first university entrance exam! But he didn't give up &mdash; he studied harder, retook the test, and passed. Einstein's story reminds us that stumbles along the way don't define us. What matters is getting back up and keeping going. Every great mind has faced setbacks before achieving something extraordinary.</div>
+  </div>
+
+  <!-- SLIDE 3: THE QUESTION (with black hole BG) -->
+  <div class="slide slide-blackhole-bg" data-slide="2">
+    <h2 class="anim-item">Why did Einstein win the Nobel Prize?</h2>
+    <p class="anim-item subtitle">Think about it... then click your answer!</p>
+    <div class="options-row anim-item" id="quizOptions">
+      <div class="option-card" onclick="checkAnswer(this, false)">A) Black Holes</div>
+      <div class="option-card" onclick="checkAnswer(this, false)">B) Theory of Relativity</div>
+      <div class="option-card" onclick="checkAnswer(this, true)">C) Something else...</div>
+    </div>
+    <div class="result-text" id="quizResult"></div>
+  </div>
+
+  <!-- SLIDE 4: THE REVEAL -->
+  <div class="slide" data-slide="3">
+    <h2 class="anim-item">Let's see why the other answers are wrong...</h2>
+    <div style="max-width:600px;text-align:left;margin-top:16px">
+      <p class="anim-item" style="margin:12px 0"><span style="color:var(--warning-red);font-weight:700">&#10007; Black Holes</span> &mdash; They weren't even confirmed until decades later!</p>
+      <p class="anim-item" style="margin:12px 0"><span style="color:var(--warning-red);font-weight:700">&#10007; Theory of Relativity</span> &mdash; Too controversial for the Nobel committee at the time!</p>
+      <p class="anim-item" style="margin:20px 0;font-size:1.3em"><span style="color:var(--electron-green)">So what was it? &rarr;</span></p>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: THE ANSWER -->
+  <div class="slide" data-slide="4" id="slideAnswer">
+    <h1 class="anim-item" style="font-size:clamp(2rem,5vw,3.5rem)">The Photoelectric Effect!</h1>
+    <p class="anim-item" style="font-size:3rem;margin:10px 0">&#127941;</p>
+    <div class="quote anim-item">
+      "For his discovery of the law of the photoelectric effect"<br>
+      <span style="font-size:0.85rem;color:var(--text-muted)">&mdash; Nobel Committee, 1921</span>
+    </div>
+    <p class="anim-item subtitle" style="margin-top:16px">But what IS the photoelectric effect? Let's discover it step by step...</p>
+  </div>
+
+  <!-- SLIDE 6: WHAT IS IT? (EM wave photons, bigger canvas, white centered e) -->
+  <div class="slide" data-slide="5">
+    <h2 class="anim-item">Light hits metal. Electrons fly out.</h2>
+    <p class="anim-item subtitle">That's the photoelectric effect in one sentence. Let's see it in action:</p>
+    <div class="experiment-box anim-item">
+      <canvas class="experiment-canvas" id="exp1Canvas"></canvas>
+      <div class="controls">
+        <button class="btn" onclick="runExp1()">&#9654; Shine Light on Metal</button>
+        <button class="btn" style="background:var(--rc-navy-light);color:var(--rc-gold);border:1px solid var(--rc-gold)" onclick="resetExp1()">&#8634; Reset</button>
+      </div>
+      <div class="result-text" id="exp1Result">Click "Shine Light" to see what happens!</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: THE MYSTERY -->
+  <div class="slide" data-slide="6">
+    <h2 class="anim-item">The Classical Problem</h2>
+    <p class="anim-item subtitle">Scientists expected one thing... but nature had other plans.</p>
+    <div class="split anim-item">
+      <div class="split-panel" style="border-color:var(--warning-red)">
+        <h3 style="color:var(--warning-red)">What They EXPECTED</h3>
+        <p style="font-size:0.9rem">Brighter light &rarr; <strong>faster</strong> electrons</p>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">"More energy in = more energy out, right?"</p>
+      </div>
+      <div class="split-panel" style="border-color:var(--electron-green)">
+        <h3 style="color:var(--electron-green)">What ACTUALLY Happened</h3>
+        <p style="font-size:0.9rem">Brighter light &rarr; <strong>more</strong> electrons, but at the <strong>same speed</strong></p>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">"Wait... that makes no sense!" &#129300;</p>
+      </div>
+    </div>
+    <p class="anim-item" style="margin-top:16px;color:var(--rc-gold-light)">Something didn't add up... let's investigate!</p>
+  </div>
+
+  <!-- SLIDE 8: THE EXPERIMENT SETUP (NEW!) -->
+  <div class="slide" data-slide="7">
+    <h2 class="anim-item">The Experiment</h2>
+    <p class="anim-item subtitle">Here's how scientists tested the photoelectric effect in the lab:</p>
+    <div class="experiment-box anim-item">
+      <canvas class="experiment-canvas" id="expDiagramCanvas"></canvas>
+      <div class="controls">
+        <button class="btn" onclick="runExpDiagram()">&#9654; Run Experiment</button>
+        <button class="btn" style="background:var(--rc-navy-light);color:var(--rc-gold);border:1px solid var(--rc-gold)" onclick="initExpDiagram()">&#8634; Reset</button>
+      </div>
+      <div class="result-text" id="expDiagramResult">Click "Run Experiment" to see electrons flowing through the circuit!</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: THE COLOUR CLUE (Wave version, pre-photon) -->
+  <div class="slide" data-slide="8">
+    <h2 class="anim-item">It's All About the COLOUR</h2>
+    <p class="anim-item subtitle">Does the colour of light matter? What about brightness?</p>
+    <div class="experiment-box anim-item">
+      <canvas class="experiment-canvas" id="exp2WaveCanvas"></canvas>
+      <div class="controls">
+        <div class="control-group">
+          <label>Light Colour</label>
+          <input type="range" id="colorSliderWave" min="0" max="100" value="20" oninput="updateExp2WaveColor()">
+          <span id="colorLabelWave" style="font-size:0.8rem;color:var(--text-muted)">Red</span>
+        </div>
+        <div class="control-group">
+          <label>Brightness</label>
+          <input type="range" id="brightnessSliderWave" min="1" max="7" value="3">
+        </div>
+        <button class="btn" onclick="runExp2Wave()">&#9654; Shine Light</button>
+        <button class="btn" style="background:var(--rc-navy-light);color:var(--rc-gold);border:1px solid var(--rc-gold)" onclick="resetExp2Wave()">&#8634; Reset</button>
+      </div>
+      <div class="result-text" id="exp2WaveResult">Try different colours and brightness levels!</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: EINSTEIN'S BIG IDEA -->
+  <div class="slide" data-slide="9">
+    <h2 class="anim-item">What if light comes in PACKETS?</h2>
+    <p class="anim-item subtitle">Einstein's breakthrough: light isn't a continuous wave &mdash; it's made of tiny energy bundles!</p>
+    <div class="experiment-box anim-item">
+      <canvas class="experiment-canvas" id="exp3Canvas" style="height:200px"></canvas>
+      <div class="controls">
+        <button class="btn" onclick="runExp3Wave()">Show as Wave</button>
+        <button class="btn" onclick="runExp3Photon()">Show as Photons</button>
+      </div>
+      <div class="result-text" id="exp3Result">See how light can be viewed in two ways</div>
+    </div>
+    <p class="anim-item" style="margin-top:12px;font-size:0.9rem;color:var(--text-muted)">Einstein called them <span class="emphasis">QUANTA</span> &mdash; we call them <span class="emphasis">PHOTONS</span></p>
+  </div>
+
+  <!-- SLIDE 11: E = hf -->
+  <div class="slide" data-slide="10">
+    <h2 class="anim-item">The Energy of a Photon</h2>
+    <div class="formula anim-item">E = h &times; f</div>
+    <div class="formula-explain anim-item">
+      <div><span>E</span> = energy of one photon</div>
+      <div><span>h</span> = Planck's constant (a tiny, tiny number)</div>
+      <div><span>f</span> = frequency (colour) of light</div>
+    </div>
+    <p class="anim-item" style="margin-top:20px;max-width:500px">Higher frequency (bluer light) = more energy per photon. Lower frequency (redder light) = less energy per photon.</p>
+    <div class="fun-fact anim-item">&#128161; This one equation helped launch the entire field of quantum mechanics!</div>
+  </div>
+
+  <!-- SLIDE 12: ONE PHOTON ONE ELECTRON -->
+  <div class="slide" data-slide="11">
+    <h2 class="anim-item">One Photon, One Electron</h2>
+    <div class="experiment-box anim-item">
+      <canvas class="experiment-canvas" id="exp4Canvas"></canvas>
+      <div class="controls">
+        <div class="control-group">
+          <label>Photon Energy</label>
+          <input type="range" id="photonEnergySlider" min="0" max="100" value="30" oninput="updateEnergyLabel()">
+          <span id="energyLabel" style="font-size:0.8rem;color:var(--text-muted)">Low</span>
+        </div>
+        <button class="btn" onclick="runExp4()">&#9654; Fire Photon</button>
+        <button class="btn" style="background:var(--rc-navy-light);color:var(--rc-gold);border:1px solid var(--rc-gold)" onclick="resetExp4()">&#8634; Reset</button>
+      </div>
+      <div class="result-text" id="exp4Result">Adjust photon energy and fire it at the metal!</div>
+    </div>
+    <p class="anim-item subtitle" style="margin-top:10px">Imagine a high jump bar: you need ONE jump powerful enough to clear it.<br>Ten small hops don't add up &mdash; each jump is judged on its own.</p>
+  </div>
+
+  <!-- SLIDE 13: Revisiting Colour with Photons (moved from earlier) -->
+  <div class="slide" data-slide="12">
+    <h2 class="anim-item">Revisiting Colour &mdash; with Photons</h2>
+    <p class="anim-item subtitle">Now that you know about photons, see how colour and brightness really work:</p>
+    <div class="spectrum-bar anim-item">
+      <span class="label-left">Low energy (Red)</span>
+      <span class="label-right">High energy (Violet)</span>
+    </div>
+    <div class="experiment-box anim-item" style="margin-top:40px">
+      <canvas class="experiment-canvas" id="exp2Canvas"></canvas>
+      <div class="controls">
+        <div class="control-group">
+          <label>Light Colour</label>
+          <input type="range" id="colorSlider" min="0" max="100" value="20" oninput="updateExp2Color()">
+          <span id="colorLabel" style="font-size:0.8rem;color:var(--text-muted)">Red</span>
+        </div>
+        <div class="control-group">
+          <label>Brightness</label>
+          <input type="range" id="brightnessSlider" min="1" max="10" value="5">
+        </div>
+        <button class="btn" onclick="runExp2()">&#9654; Shine Light</button>
+        <button class="btn" style="background:var(--rc-navy-light);color:var(--rc-gold);border:1px solid var(--rc-gold)" onclick="resetExp2()">&#8634; Reset</button>
+      </div>
+      <div class="result-text" id="exp2Result">Try different colours and brightness levels!</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14: THE WORK FUNCTION -->
+  <div class="slide" data-slide="13">
+    <h2 class="anim-item">The Work Function</h2>
+    <p class="anim-item subtitle">Each metal has an energy barrier that photons must overcome</p>
+    <div class="experiment-box anim-item">
+      <canvas class="experiment-canvas" id="exp5Canvas" style="height:200px"></canvas>
+      <div class="controls">
+        <div class="control-group">
+          <label>Photon Energy (hf)</label>
+          <input type="range" id="wfEnergySlider" min="0" max="100" value="40" oninput="drawExp5()">
+        </div>
+        <div class="control-group">
+          <label>Metal Type</label>
+          <select id="metalSelect" onchange="drawExp5()" style="padding:4px 10px;border-radius:8px;background:var(--rc-navy);color:var(--rc-gold);border:1px solid var(--rc-gold);font-size:0.85rem">
+            <option value="30">Sodium (low barrier)</option>
+            <option value="50" selected>Zinc (medium barrier)</option>
+            <option value="70">Platinum (high barrier)</option>
+          </select>
+        </div>
+      </div>
+      <div class="result-text" id="exp5Result">Adjust the energy and metal type to see what happens</div>
+    </div>
+    <div class="formula anim-item" style="font-size:clamp(1.2rem,2.5vw,2rem);margin-top:12px">KE = hf &minus; W</div>
+    <p class="anim-item" style="font-size:0.85rem;color:var(--text-muted)">Kinetic Energy of electron = Photon energy &minus; Work function</p>
+  </div>
+
+  <!-- SLIDE 15: WHY REVOLUTIONARY -->
+  <div class="slide" data-slide="14">
+    <h2 class="anim-item">Einstein broke physics (in a good way)</h2>
+    <div class="split anim-item">
+      <div class="split-panel">
+        <h3>BEFORE Einstein</h3>
+        <p style="font-size:2rem;margin:10px 0">&#12336;&#65039;</p>
+        <p style="font-size:0.95rem">"Light is a wave"</p>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:6px">This was the accepted truth for over 100 years</p>
+      </div>
+      <div class="split-panel">
+        <h3>AFTER Einstein</h3>
+        <p style="font-size:2rem;margin:10px 0">&#9883;&#65039;</p>
+        <p style="font-size:0.95rem">"Light is ALSO a particle"</p>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:6px">Wave-particle duality was born!</p>
+      </div>
+    </div>
+    <p class="anim-item" style="margin-top:20px;max-width:550px">This was the birth of <span class="emphasis">QUANTUM MECHANICS</span> &mdash; the weirdest and most successful theory in all of physics.</p>
+    <div class="fun-fact anim-item">&#128161; Einstein himself wasn't fully comfortable with quantum mechanics later!</div>
+  </div>
+
+  <!-- SLIDE 16: APPLICATIONS -->
+  <div class="slide" data-slide="15">
+    <h2 class="anim-item">You use the photoelectric effect EVERY DAY</h2>
+    <div class="app-grid anim-item">
+      <div class="app-card">
+        <span class="app-icon">&#9728;&#65039;</span>
+        <span class="app-label">Solar Panels</span>
+      </div>
+      <div class="app-card">
+        <span class="app-icon">&#128682;</span>
+        <span class="app-label">Automatic Doors</span>
+      </div>
+      <div class="app-card">
+        <span class="app-icon">&#128247;</span>
+        <span class="app-label">Digital Cameras</span>
+      </div>
+      <div class="app-card">
+        <span class="app-icon">&#127769;</span>
+        <span class="app-label">Night Vision</span>
+      </div>
+      <div class="app-card">
+        <span class="app-icon">&#128752;&#65039;</span>
+        <span class="app-label">Spacecraft Power</span>
+      </div>
+    </div>
+    <p class="anim-item subtitle" style="margin-top:16px">Einstein's 1905 idea powers our modern world!</p>
+  </div>
+
+  <!-- SLIDE 17: RECAP -->
+  <div class="slide" data-slide="16">
+    <h2 class="anim-item">Let's Recap</h2>
+    <div class="checklist">
+      <div class="check-item"><span class="check-mark">&#10003;</span> Light comes in packets called <strong>photons</strong></div>
+      <div class="check-item"><span class="check-mark">&#10003;</span> Each photon carries energy based on its <strong>frequency (colour)</strong></div>
+      <div class="check-item"><span class="check-mark">&#10003;</span> Photons can knock <strong>electrons</strong> out of metals</div>
+      <div class="check-item"><span class="check-mark">&#10003;</span> Only photons with <strong>enough energy</strong> can do this (threshold)</div>
+      <div class="check-item"><span class="check-mark">&#10003;</span> This proved light has <strong>particle-like behaviour</strong></div>
+      <div class="check-item"><span class="check-mark">&#10003;</span> Einstein won the <strong>Nobel Prize</strong> for explaining this</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 18: FINAL -->
+  <div class="slide" data-slide="17">
+    <h2 class="anim-item">Einstein changed how we see light &mdash; literally</h2>
+    <div class="quote anim-item" style="margin-top:20px">
+      "The most beautiful thing we can experience is the mysterious."<br>
+      <span style="font-size:0.85rem;color:var(--text-muted)">&mdash; Albert Einstein</span>
+    </div>
+    <div class="anim-item" style="margin-top:30px">
+      <img src="runnymede-logo.png" alt="Runnymede College" style="height:40px;opacity:0.7">
+    </div>
+    <p class="author anim-item">Presented by <strong style="color:var(--rc-gold)">Alejandro Ruiz de Villa M&aacute;s</strong> &middot; Y6.3</p>
+    <p class="anim-item" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px">Runnymede College &middot; 2026</p>
+  </div>
+
+</div>
+
+<!-- ======== NAVIGATION ======== -->
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>&larr; Prev</button>
+  <span class="slide-counter" id="slideCounter">1 / 18</span>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Next &rarr;</button>
+</div>
+
+<script>
+// ============ SLIDE ENGINE ============
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+let currentSlide = 0;
+
+function navigate(dir) {
+  const next = currentSlide + dir;
+  if (next < 0 || next >= totalSlides) return;
+
+  // Clean up old transition classes on all slides
+  slides.forEach(s => {
+    s.classList.remove('exit-left', 'exit-right');
+  });
+
+  // Remove active from current
+  slides[currentSlide].classList.remove('active');
+  slides[currentSlide].classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+
+  // For backward navigation, position new slide to the left first
+  const newSlide = slides[next];
+  if (dir < 0) {
+    newSlide.style.transition = 'none';
+    newSlide.style.transform = 'translateX(-60px)';
+    newSlide.style.opacity = '0';
+    newSlide.offsetHeight; // force reflow
+    newSlide.style.transition = '';
+    newSlide.style.transform = '';
+    newSlide.style.opacity = '';
+  }
+
+  newSlide.classList.add('active');
+  currentSlide = next;
+
+  document.getElementById('prevBtn').disabled = currentSlide === 0;
+  document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+  document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+  document.getElementById('progressBar').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+  // Track slide in URL hash for reload persistence
+  history.replaceState(null, '', '#slide=' + (currentSlide + 1));
+
+  // Trigger slide-specific actions
+  if (currentSlide === 4) setTimeout(launchConfetti, 500);
+  if (currentSlide === 5) setTimeout(initExp1, 300);
+  if (currentSlide === 7) setTimeout(initExpDiagram, 300);
+  if (currentSlide === 8) setTimeout(initExp2Wave, 300);
+  if (currentSlide === 10) setTimeout(initExp3, 300);
+  if (currentSlide === 12) setTimeout(initExp2, 300);
+  if (currentSlide === 13) setTimeout(initExp4, 300);
+  if (currentSlide === 14) setTimeout(drawExp5, 300);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Restore slide from URL hash on load
+(function() {
+  const match = location.hash.match(/slide=(\d+)/);
+  if (match) {
+    const target = Math.max(0, Math.min(parseInt(match[1]) - 1, totalSlides - 1));
+    if (target > 0) {
+      slides[currentSlide].classList.remove('active');
+      slides[target].classList.add('active');
+      currentSlide = target;
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+      // Trigger init for current slide
+      if (currentSlide === 4) setTimeout(launchConfetti, 500);
+      if (currentSlide === 5) setTimeout(initExp1, 300);
+      if (currentSlide === 7) setTimeout(initExpDiagram, 300);
+      if (currentSlide === 8) setTimeout(initExp2Wave, 300);
+      if (currentSlide === 10) setTimeout(initExp3, 300);
+      if (currentSlide === 12) setTimeout(initExp2, 300);
+      if (currentSlide === 13) setTimeout(initExp4, 300);
+      if (currentSlide === 14) setTimeout(drawExp5, 300);
+    }
+  }
+})();
+
+// ============ PARTICLE BACKGROUND ============
+const pCanvas = document.getElementById('particleCanvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+
+function resizeParticleCanvas() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+resizeParticleCanvas();
+window.addEventListener('resize', resizeParticleCanvas);
+
+for (let i = 0; i < 50; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 2 + 0.5,
+    dx: (Math.random() - 0.5) * 0.4,
+    dy: (Math.random() - 0.5) * 0.4,
+    alpha: Math.random() * 0.4 + 0.1
+  });
+}
+
+function animateParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles.forEach(p => {
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0) p.x = pCanvas.width;
+    if (p.x > pCanvas.width) p.x = 0;
+    if (p.y < 0) p.y = pCanvas.height;
+    if (p.y > pCanvas.height) p.y = 0;
+    pCtx.beginPath();
+    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    pCtx.fillStyle = `rgba(200, 169, 81, ${p.alpha})`;
+    pCtx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ============ CONFETTI ============
+function launchConfetti() {
+  const colors = ['#C8A951', '#00b4ff', '#2ECC71', '#E74C3C', '#9B59B6', '#ffffff'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    el.style.animationDelay = Math.random() * 0.5 + 's';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (Math.random() * 8 + 5) + 'px';
+    el.style.height = (Math.random() * 8 + 5) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ============ QUIZ ============
+function checkAnswer(el, correct) {
+  document.querySelectorAll('#quizOptions .option-card').forEach(c => {
+    c.style.pointerEvents = 'none';
+  });
+  if (correct) {
+    el.classList.add('correct');
+    document.getElementById('quizResult').innerHTML = '<span style="color:var(--electron-green)">Interesting choice! Let\'s find out...</span>';
+  } else {
+    el.classList.add('wrong');
+    document.getElementById('quizResult').innerHTML = '<span style="color:var(--warning-red)">Not quite! But great guess. Let\'s keep going to find out...</span>';
+  }
+}
+
+// ============ SHARED DRAWING HELPERS ============
+function getColorFromSlider(val) {
+  if (val < 25) return { r: 255, g: Math.round(val * 4.4), b: 0, name: 'Red', freq: 'Low' };
+  if (val < 50) return { r: Math.round(255 - (val - 25) * 10.2), g: 255, b: 0, name: 'Green', freq: 'Medium' };
+  if (val < 75) return { r: 0, g: Math.round(255 - (val - 50) * 10.2), b: Math.round((val - 50) * 10.2), name: 'Blue', freq: 'High' };
+  return { r: Math.round((val - 75) * 5.6), g: 0, b: 255, name: 'Violet', freq: 'Very High' };
+}
+
+function drawElectron(ctx, x, y, radius) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#2ECC71';
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = '#2ECC71';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // White centered "e"
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold ${Math.round(radius * 1.3)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('e', x, y);
+}
+
+function drawMetalPlate(ctx, c) {
+  ctx.clearRect(0, 0, c.width, c.height);
+  const plateX = c.width * 0.55;
+  ctx.fillStyle = '#667788';
+  ctx.fillRect(plateX, 30, 12, c.height - 60);
+  ctx.fillStyle = '#889aaa';
+  ctx.fillRect(plateX + 2, 30, 3, c.height - 60);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Metal Surface', plateX + 6, c.height - 10);
+}
+
+function drawEMWavePhoton(ctx, x, y, time, color, amplitude, waveLen) {
+  const freq = (2 * Math.PI) / (waveLen || 40);
+  const tailLen = 70;
+  const phase = time * 3;
+
+  // Propagation axis (faint center line)
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.15;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - tailLen, y);
+  ctx.stroke();
+  ctx.globalAlpha = 1.0;
+
+  // --- E field: VERTICAL oscillation (solid) ---
+  // Smooth wave curve
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  for (let i = 0; i < tailLen; i++) {
+    const px = x - i;
+    const py = y + Math.sin((px - phase) * freq) * amplitude;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Vertical field lines (bars growing up/down from axis)
+  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.5;
+  const step = Math.max(5, Math.round((waveLen || 40) / 6));
+  for (let i = step; i < tailLen; i += step) {
+    const px = x - i;
+    const eVal = Math.sin((px - phase) * freq) * amplitude;
+    ctx.beginPath();
+    ctx.moveTo(px, y);
+    ctx.lineTo(px, y + eVal);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1.0;
+
+  // --- B field: HORIZONTAL oscillation (dashed) ---
+  const bAmp = amplitude * 0.5;
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+
+  // Smooth wave curve (horizontal displacement)
+  ctx.beginPath();
+  for (let i = 0; i < tailLen; i++) {
+    const baseX = x - i;
+    const bVal = Math.cos((baseX - phase) * freq) * bAmp;
+    const bx = baseX + bVal;
+    i === 0 ? ctx.moveTo(bx, y) : ctx.lineTo(bx, y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Horizontal field lines (bars growing left/right from axis)
+  ctx.lineWidth = 1;
+  for (let i = step; i < tailLen; i += step) {
+    const baseX = x - i;
+    const bVal = Math.cos((baseX - phase) * freq) * bAmp;
+    ctx.beginPath();
+    ctx.moveTo(baseX, y);
+    ctx.lineTo(baseX + bVal, y);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1.0;
+
+  // Glowing photon head
+  ctx.beginPath();
+  ctx.arc(x, y, 5, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = color;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+// ============ EXPERIMENT 1: Basic photoelectric (EM wave photons) ============
+let exp1Anim = null;
+function initExp1() {
+  const c = document.getElementById('exp1Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  drawMetalPlate(ctx, c);
+}
+
+function runExp1() {
+  const c = document.getElementById('exp1Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+
+  const plateX = c.width * 0.55;
+  let electrons = [];
+  let frame = 0;
+  let waveFrontX = -30;
+  const waveSpeed = 1.8;
+  let glowFade = 1.0;  // smooth fade-out for the glow bar
+  let hitFrame = -1;
+  const nWaves = 7;
+  const waveSpacing = c.height / (nWaves + 1);
+
+  if (exp1Anim) cancelAnimationFrame(exp1Anim);
+
+  function drawContinuousWave(ctx, frontX, time) {
+    const amp = 12;
+    const k = 0.1;
+    const margin = 14;
+
+    // Background glow behind the wave region
+    if (frontX > 10) {
+      const glowEnd = Math.min(frontX, plateX - 6);
+      const glowStart = Math.max(0, frontX - 350);
+      const grad = ctx.createLinearGradient(glowStart, 0, glowEnd, 0);
+      grad.addColorStop(0, 'rgba(255,215,0,0)');
+      grad.addColorStop(0.5, 'rgba(255,215,0,0.04)');
+      grad.addColorStop(1, 'rgba(255,215,0,0.1)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(glowStart, margin, glowEnd - glowStart, c.height - margin * 2);
+    }
+
+    for (let row = 0; row < nWaves; row++) {
+      const baseY = waveSpacing * (row + 1);
+      const rowOffset = row * 8;
+
+      const startX = Math.max(4, frontX - 350 - rowOffset);
+      const endX = Math.min(frontX - rowOffset, plateX - 8);
+
+      if (endX < 4) continue;
+
+      // Wave line
+      ctx.beginPath();
+      ctx.strokeStyle = '#FFD700';
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.85;
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = 'rgba(255,215,0,0.5)';
+      for (let x = startX; x < endX; x++) {
+        const y = baseY + Math.sin((x - time * 2) * k) * amp;
+        x === startX ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Glowing wave front — fades out smoothly when waves disappear
+    let anyWaveVisible = false;
+    for (let r = 0; r < nWaves; r++) {
+      const rOff = r * 8;
+      const eX = Math.min(frontX - rOff, plateX - 8);
+      const sX = Math.max(4, frontX - 350 - rOff);
+      if (eX > 4 && sX < plateX - 8) { anyWaveVisible = true; break; }
+    }
+
+    // Smooth fade: hold at 1 while waves visible, decay when gone
+    if (anyWaveVisible) {
+      glowFade = 1.0;
+    } else {
+      glowFade *= 0.94;  // exponential decay (~60 frames to near-zero)
+    }
+
+    if (frontX > 0 && glowFade > 0.01) {
+      const frontActual = Math.min(frontX, plateX - 6);
+      const grad = ctx.createLinearGradient(frontActual - 35, 0, frontActual, 0);
+      grad.addColorStop(0, 'rgba(255,215,0,0)');
+      grad.addColorStop(1, `rgba(255,215,0,${0.3 * glowFade})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(frontActual - 35, margin, 35, c.height - margin * 2);
+
+      ctx.strokeStyle = `rgba(255,235,100,${0.7 * glowFade})`;
+      ctx.lineWidth = 2.5;
+      ctx.shadowBlur = 16 * glowFade;
+      ctx.shadowColor = `rgba(255,215,0,${glowFade})`;
+      ctx.beginPath();
+      ctx.moveTo(frontActual, margin);
+      ctx.lineTo(frontActual, c.height - margin);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  // Track whether any wave row is still visible on screen
+  const waveTailLen = 350;
+  const lastRowOffset = (nWaves - 1) * 8;
+
+  function isWaveStillOnScreen() {
+    // The last row's tail end is at: waveFrontX - waveTailLen - lastRowOffset
+    // The last row's leading edge is at: waveFrontX - lastRowOffset
+    // Wave is visible if any row's endX > 0 AND startX < plateX
+    for (let row = 0; row < nWaves; row++) {
+      const rowOffset = row * 8;
+      const endX = Math.min(waveFrontX - rowOffset, plateX - 8);
+      const startX = Math.max(4, waveFrontX - waveTailLen - rowOffset);
+      if (endX > 4 && startX < plateX - 8) return true;
+    }
+    return false;
+  }
+
+  function isWaveHittingPlate() {
+    // Wave front has reached plate AND wave tail hasn't fully passed yet
+    return waveFrontX >= plateX - 6 && isWaveStillOnScreen();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    drawMetalPlate(ctx, c);
+
+    // Advance wave front
+    waveFrontX += waveSpeed;
+
+    // Draw the continuous wave
+    drawContinuousWave(ctx, waveFrontX, frame);
+
+    // Emit electrons while wave is actively hitting the plate
+    const hitting = isWaveHittingPlate();
+    if (hitting && frame % 8 === 0) {
+      const ey = waveSpacing * (1 + Math.floor(Math.random() * nWaves));
+      electrons.push({
+        x: plateX + 15,
+        y: ey + (Math.random() - 0.5) * 20,
+        vx: 1.2 + Math.random() * 2.0,
+        vy: (Math.random() - 0.5) * 1.6
+      });
+    }
+
+    // Draw & move electrons
+    let allGone = electrons.length === 0;
+    if (electrons.length > 0) allGone = true;
+    electrons.forEach(e => {
+      e.x += e.vx;
+      e.y += e.vy;
+      if (e.x < c.width + 20 && e.y > -20 && e.y < c.height + 20) {
+        allGone = false;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#66ffaa';
+        drawElectron(ctx, e.x, e.y, 10);
+        ctx.shadowBlur = 0;
+      }
+    });
+
+    frame++;
+
+    // Stop only when wave is completely gone, glow faded, AND all electrons have left viewport
+    const waveGone = !isWaveStillOnScreen() && waveFrontX > plateX && glowFade < 0.01;
+    if (waveGone && allGone && electrons.length > 0) return;
+    if (frame < 600) {
+      exp1Anim = requestAnimationFrame(animate);
+    }
+  }
+  animate();
+  document.getElementById('exp1Result').innerHTML = '<span style="color:var(--electron-green)">Light hits the metal &rarr; electrons are ejected!</span>';
+}
+
+function resetExp1() {
+  if (exp1Anim) cancelAnimationFrame(exp1Anim);
+  initExp1();
+  document.getElementById('exp1Result').textContent = 'Click "Shine Light" to see what happens!';
+}
+
+// ============ EXPERIMENT DIAGRAM (new slide) ============
+let expDiagramAnim = null;
+function initExpDiagram() {
+  if (expDiagramAnim) cancelAnimationFrame(expDiagramAnim);
+  const c = document.getElementById('expDiagramCanvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  drawDiagramScene(ctx, c, { lightOn: false, ammeterReading: 0, time: 0 });
+  document.getElementById('expDiagramResult').textContent = 'Click "Run Experiment" to see electrons flowing through the circuit!';
+}
+
+function getDiagramLayout(c) {
+  const cx = c.width * 0.52;
+  const cy = c.height * 0.38;
+  const tubeR = Math.min(c.width * 0.26, c.height * 0.3);
+  const cathX = cx - tubeR * 0.5;
+  const cathSurfaceX = cathX + 5;
+  const anodeX = cx + tubeR * 0.55;
+  const lightTipX = cx - tubeR - 18;
+  const wireY = c.height * 0.86;
+  // Battery center-right, ammeter inline between cathode and battery (shifted 10px left)
+  const batX = (cathX + anodeX) * 0.55 - 10;
+  const meterR = 18;
+  const meterX = cathX + (batX - cathX) * 0.45 - 10;
+  return { cx, cy, tubeR, cathX, cathSurfaceX, anodeX, lightTipX, wireY, batX, meterX, meterR };
+}
+
+function drawDiagramScene(ctx, c, opts) {
+  const lightOn = opts && opts.lightOn || false;
+  const ammeterReading = opts && opts.ammeterReading || 0;
+  const time = opts && opts.time || 0;
+
+  ctx.clearRect(0, 0, c.width, c.height);
+  const { cx, cy, tubeR, cathX, cathSurfaceX, anodeX, lightTipX, wireY, batX, meterX, meterR } = getDiagramLayout(c);
+
+  // ---- Vacuum tube (circle) ----
+  ctx.beginPath();
+  ctx.arc(cx, cy, tubeR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,15,40,0.45)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(160,180,204,0.45)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(160,180,204,0.5)';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Vacuum', cx, cy + tubeR * 0.55);
+
+  // ---- Cathode ----
+  const cathH = tubeR * 0.8;
+  ctx.fillStyle = '#cc5544';
+  ctx.fillRect(cathX - 4, cy - cathH / 2, 8, cathH);
+  ctx.fillStyle = '#dd7766';
+  ctx.fillRect(cathX - 2, cy - cathH / 2, 3, cathH);
+  ctx.fillStyle = '#e8c8b8';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Cathode', cathX, cy - cathH / 2 - 8);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.fillText('(Metal)', cathX, cy - cathH / 2 - 20);
+
+  // ---- Anode / Collector ----
+  const anodeH = tubeR * 0.7;
+  ctx.fillStyle = '#4488cc';
+  ctx.fillRect(anodeX - 4, cy - anodeH / 2, 8, anodeH);
+  ctx.fillStyle = '#66aadd';
+  ctx.fillRect(anodeX - 2, cy - anodeH / 2, 3, anodeH);
+  ctx.fillStyle = '#88bbee';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Collector', anodeX, cy - anodeH / 2 - 8);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.fillText('(+)', anodeX, cy - anodeH / 2 - 20);
+
+  // ---- Light source ----
+  const lightBodyX = lightTipX - 60;
+  const lightY = cy;
+  ctx.fillStyle = '#b89940';
+  ctx.fillRect(lightBodyX, lightY - 13, 30, 26);
+  ctx.fillStyle = '#d4b44e';
+  ctx.fillRect(lightBodyX + 2, lightY - 11, 26, 22);
+  ctx.fillStyle = '#C8A951';
+  ctx.beginPath();
+  ctx.moveTo(lightBodyX + 30, lightY - 13);
+  ctx.lineTo(lightTipX, lightY - 7);
+  ctx.lineTo(lightTipX, lightY + 7);
+  ctx.lineTo(lightBodyX + 30, lightY + 13);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = lightOn ? '#fff8cc' : '#ffeebb';
+  ctx.fillRect(lightTipX - 2, lightY - 6, 4, 12);
+
+  ctx.fillStyle = '#e0c872';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Light', lightBodyX + 15, lightY + 22);
+
+  // ---- Light rays (only visible when light is ON, steady, no pulse) ----
+  if (lightOn) {
+    const nRays = 6;
+    ctx.lineWidth = 2.5;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = 'rgba(255,220,100,0.6)';
+    ctx.strokeStyle = 'rgba(255,230,100,0.8)';
+    for (let i = 0; i < nRays; i++) {
+      const t = (i / (nRays - 1)) - 0.5;
+      const startY = lightY + t * 12;
+      const endY = lightY + t * 30;
+      const clampedEndY = Math.max(cy - cathH / 2 + 5, Math.min(cy + cathH / 2 - 5, endY));
+      ctx.beginPath();
+      ctx.moveTo(lightTipX + 2, startY);
+      ctx.lineTo(cathSurfaceX - 5, clampedEndY);
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    // Steady glow on cathode
+    const grad = ctx.createRadialGradient(cathSurfaceX - 3, cy, 3, cathSurfaceX - 3, cy, 35);
+    grad.addColorStop(0, 'rgba(255,230,100,0.3)');
+    grad.addColorStop(1, 'rgba(255,220,100,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cathSurfaceX - 38, cy - 35, 38, 70);
+  }
+
+  // "Light ejects electrons here" label
+  ctx.fillStyle = '#e0c872';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Light ejects electrons here', cx, cy - tubeR - 4);
+
+  // ---- External circuit: cathode → ammeter → battery → anode ----
+  ctx.strokeStyle = '#a0b4cc';
+  ctx.lineWidth = 2;
+
+  // Wire cathode down
+  ctx.beginPath();
+  ctx.moveTo(cathX, cy + cathH / 2);
+  ctx.lineTo(cathX, wireY);
+  ctx.stroke();
+
+  // Wire anode down
+  ctx.beginPath();
+  ctx.moveTo(anodeX, cy + anodeH / 2);
+  ctx.lineTo(anodeX, wireY);
+  ctx.stroke();
+
+  // Wire cathode → ammeter (draw BEFORE ammeter so it's hidden behind)
+  ctx.beginPath();
+  ctx.moveTo(cathX, wireY);
+  ctx.lineTo(meterX + meterR + 2, wireY);
+  ctx.stroke();
+
+  // Wire ammeter → battery
+  ctx.beginPath();
+  ctx.moveTo(meterX - meterR - 2, wireY);
+  ctx.lineTo(batX - 12, wireY);
+  ctx.stroke();
+
+  // ---- Ammeter (inline, dark grey bg covers wire) ----
+  ctx.beginPath();
+  ctx.arc(meterX, wireY, meterR, 0, Math.PI * 2);
+  ctx.fillStyle = '#2a2a2a';
+  ctx.fill();
+  ctx.strokeStyle = '#4488cc';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Scale arc in upper half
+  ctx.strokeStyle = 'rgba(68,136,204,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(meterX, wireY, meterR - 5, Math.PI, 0);
+  ctx.stroke();
+
+  // Scale ticks
+  ctx.strokeStyle = 'rgba(68,136,204,0.6)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 6; i++) {
+    const angle = Math.PI - (i / 6) * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(meterX + Math.cos(angle) * (meterR - 7), wireY + Math.sin(angle) * (meterR - 7));
+    ctx.lineTo(meterX + Math.cos(angle) * (meterR - 3), wireY + Math.sin(angle) * (meterR - 3));
+    ctx.stroke();
+  }
+
+  // Needle: 0 = pointing LEFT (PI), max = pointing UP (PI/2). Sweeps upward.
+  const needleAngle = Math.PI - ammeterReading * (Math.PI / 2);
+  const needleLen = meterR - 4;
+  ctx.strokeStyle = '#ff4422';
+  ctx.lineWidth = 2.5;
+  ctx.shadowBlur = 5;
+  ctx.shadowColor = 'rgba(255,68,34,0.7)';
+  ctx.beginPath();
+  ctx.moveTo(meterX, wireY);
+  ctx.lineTo(meterX + Math.cos(needleAngle) * needleLen, wireY + Math.sin(needleAngle) * needleLen);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Center pivot
+  ctx.beginPath();
+  ctx.arc(meterX, wireY, 3, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff4422';
+  ctx.fill();
+
+  // "A" label (above the needle, in upper half of circle)
+  ctx.fillStyle = '#4488cc';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('A', meterX, wireY - 8);
+
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '9px sans-serif';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Ammeter', meterX, wireY + meterR + 14);
+
+  // ---- Battery (center-right) ----
+  ctx.strokeStyle = '#a0b4cc';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(batX - 6, wireY - 14);
+  ctx.lineTo(batX - 6, wireY + 14);
+  ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(batX + 6, wireY - 20);
+  ctx.lineTo(batX + 6, wireY + 20);
+  ctx.stroke();
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '9px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('\u2212', batX - 7, wireY + 30);
+  ctx.fillText('+', batX + 7, wireY + 30);
+  ctx.fillText('Battery', batX, wireY + 42);
+
+  // Wire battery → anode
+  ctx.strokeStyle = '#a0b4cc';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(batX + 10, wireY);
+  ctx.lineTo(anodeX, wireY);
+  ctx.stroke();
+}
+
+function runExpDiagram() {
+  const c = document.getElementById('expDiagramCanvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+
+  const { cx, cy, tubeR, cathX, cathSurfaceX, anodeX } = getDiagramLayout(c);
+  const cathH = tubeR * 0.8;
+
+  let electrons = [];
+  let arrivedCount = 0;
+  let frame = 0;
+  let lightOn = true;
+  const lightOffFrame = 200;  // Light turns off at this frame
+  let smoothReading = 0;      // Smoothly animated ammeter value
+
+  if (expDiagramAnim) cancelAnimationFrame(expDiagramAnim);
+
+  function animate() {
+    // Light turns off after lightOffFrame
+    if (frame >= lightOffFrame) lightOn = false;
+
+    // Smooth ammeter: ramp up when electrons arrive, decay to zero when light off
+    const targetReading = lightOn ? Math.min(1, arrivedCount / 6) : 0;
+    smoothReading += (targetReading - smoothReading) * 0.04;
+
+    drawDiagramScene(ctx, c, { lightOn, ammeterReading: smoothReading, time: frame });
+
+    // Spawn electrons while light is on
+    if (lightOn && frame % 16 === 0 && frame > 5) {
+      const startY = cy + (Math.random() - 0.5) * cathH * 0.7;
+      const targetY = cy + (Math.random() - 0.5) * tubeR * 0.4;
+      electrons.push({
+        startX: cathSurfaceX + 8,
+        startY: startY,
+        targetY: targetY,
+        progress: 0,
+        speed: 0.008 + Math.random() * 0.006,
+        arrived: false
+      });
+    }
+
+    const travelDist = anodeX - cathSurfaceX - 14;
+
+    electrons.forEach(e => {
+      if (e.progress < 1) {
+        e.progress += e.speed;
+        if (e.progress >= 1) {
+          e.progress = 1;
+          // Count arrival but DON'T draw — electron absorbed by collector
+          if (!e.arrived) { e.arrived = true; arrivedCount++; }
+          return;
+        }
+
+        const t = e.progress;
+        // Ease-in: electrons ACCELERATE toward collector (positive charge attracts)
+        const easeT = t * t;
+        const ex = e.startX + easeT * travelDist;
+        const ey = e.startY + (e.targetY - e.startY) * t;
+
+        // Dashed trail
+        ctx.strokeStyle = 'rgba(0,180,255,0.3)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        const steps = 12;
+        for (let s = 0; s <= steps; s++) {
+          const st = (t * s) / steps;
+          const seaseT = st * st;
+          const sx = e.startX + seaseT * travelDist;
+          const sy = e.startY + (e.targetY - e.startY) * st;
+          s === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawElectron(ctx, ex, ey, 7);
+      }
+    });
+
+    frame++;
+    // Stop when light is off, all electrons done, and ammeter has returned near zero
+    const allDone = !lightOn && electrons.every(e => e.progress >= 1) && smoothReading < 0.02;
+    if (allDone && frame > lightOffFrame + 30) return;
+    if (frame < 600) {
+      expDiagramAnim = requestAnimationFrame(animate);
+    }
+  }
+  animate();
+  document.getElementById('expDiagramResult').innerHTML = '<span style="color:var(--electron-green)">Electrons flow from cathode to collector, creating a measurable current!</span>';
+}
+
+// ============ EXPERIMENT 2: Colour vs Brightness (EM waves, more speed variance) ============
+let exp2Anim = null;
+function initExp2() {
+  const c = document.getElementById('exp2Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  drawMetalPlate(ctx, c);
+}
+
+function updateExp2Color() {
+  const val = document.getElementById('colorSlider').value;
+  const col = getColorFromSlider(val);
+  document.getElementById('colorLabel').textContent = col.name;
+  document.getElementById('colorLabel').style.color = `rgb(${col.r},${col.g},${col.b})`;
+}
+
+function runExp2() {
+  const c = document.getElementById('exp2Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+
+  const colorVal = parseInt(document.getElementById('colorSlider').value);
+  const brightness = parseInt(document.getElementById('brightnessSlider').value);
+  const col = getColorFromSlider(colorVal);
+  const colStr = `rgb(${col.r},${col.g},${col.b})`;
+  const plateX = c.width * 0.55;
+  const threshold = 55;
+  const willWork = colorVal >= threshold;
+
+  let photons = [];
+  let electrons = [];
+  let frame = 0;
+
+  for (let i = 0; i < brightness; i++) {
+    photons.push({ x: -20 - i * 45, y: 40 + i * 25, speed: 3.5, hit: false });
+  }
+
+  if (exp2Anim) cancelAnimationFrame(exp2Anim);
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    drawMetalPlate(ctx, c);
+
+    photons.forEach(p => {
+      if (!p.hit) {
+        p.x += p.speed;
+        if (p.x >= plateX - 5) {
+          p.hit = true;
+          if (willWork) {
+            // Much more speed variance with frequency
+            const speedFactor = 0.5 + (colorVal - threshold) * 0.15;
+            electrons.push({
+              x: plateX + 20, y: p.y,
+              vx: speedFactor,
+              vy: (Math.random() - 0.5) * 2
+            });
+          }
+        }
+        if (!p.hit) drawEMWavePhoton(ctx, p.x, p.y, frame, colStr, 10, 35);
+      }
+    });
+
+    let allElectronsGone = true;
+    electrons.forEach(e => {
+      e.x += e.vx;
+      e.y += e.vy;
+      if (e.x < c.width + 20 && e.y > -20 && e.y < c.height + 20) {
+        allElectronsGone = false;
+        drawElectron(ctx, e.x, e.y, 7);
+      }
+    });
+
+    frame++;
+    const allPhotonsHit = photons.every(p => p.hit);
+    if (allPhotonsHit && (!willWork || allElectronsGone) && frame > 30) return;
+    if (frame < 500) exp2Anim = requestAnimationFrame(animate);
+  }
+  animate();
+
+  const resEl = document.getElementById('exp2Result');
+  if (willWork) {
+    const speed = colorVal >= 85 ? 'VERY FAST' : colorVal >= 70 ? 'fast' : 'moderate speed';
+    resEl.innerHTML = `<span style="color:var(--electron-green)">${col.name} light &rarr; Electrons ejected at ${speed}! (${brightness} photons &rarr; ${brightness} electrons)</span>`;
+  } else {
+    resEl.innerHTML = `<span style="color:var(--warning-red)">${col.name} light &rarr; No electrons! Not enough energy per photon, no matter how bright!</span>`;
+  }
+}
+
+function resetExp2() {
+  if (exp2Anim) cancelAnimationFrame(exp2Anim);
+  initExp2();
+  document.getElementById('exp2Result').textContent = 'Try different colours and brightness levels!';
+}
+
+// ============ EXPERIMENT 2 WAVE VERSION (pre-photon, continuous wave) ============
+let exp2WaveAnim = null;
+function initExp2Wave() {
+  if (exp2WaveAnim) cancelAnimationFrame(exp2WaveAnim);
+  const c = document.getElementById('exp2WaveCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  drawMetalPlate(ctx, c);
+}
+
+function updateExp2WaveColor() {
+  const val = parseInt(document.getElementById('colorSliderWave').value);
+  const col = getColorFromSlider(val);
+  document.getElementById('colorLabelWave').textContent = col.name;
+  document.getElementById('colorLabelWave').style.color = `rgb(${col.r},${col.g},${col.b})`;
+}
+
+function runExp2Wave() {
+  const c = document.getElementById('exp2WaveCanvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+
+  const colorVal = parseInt(document.getElementById('colorSliderWave').value);
+  const brightness = parseInt(document.getElementById('brightnessSliderWave').value);
+  const col = getColorFromSlider(colorVal);
+  const colStr = `rgb(${col.r},${col.g},${col.b})`;
+  const plateX = c.width * 0.55;
+  const threshold = 55;
+  const willWork = colorVal >= threshold;
+
+  const nWaves = brightness;
+  const waveSpacing = c.height / (nWaves + 1);
+  let waveFrontX = -30;
+  const waveSpeed = 2.0;
+  let electrons = [];
+  let frame = 0;
+  let glowFade = 1.0;
+
+  if (exp2WaveAnim) cancelAnimationFrame(exp2WaveAnim);
+
+  function drawColorWave(ctx, frontX, time) {
+    const amp = 10;
+    const k = 0.1;
+    const margin = 14;
+    const tailLen = 300;
+
+    // Background glow
+    if (frontX > 10) {
+      const glowEnd = Math.min(frontX, plateX - 6);
+      const glowStart = Math.max(0, frontX - tailLen);
+      const grad = ctx.createLinearGradient(glowStart, 0, glowEnd, 0);
+      grad.addColorStop(0, `rgba(${col.r},${col.g},${col.b},0)`);
+      grad.addColorStop(0.5, `rgba(${col.r},${col.g},${col.b},0.03)`);
+      grad.addColorStop(1, `rgba(${col.r},${col.g},${col.b},0.08)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(glowStart, margin, glowEnd - glowStart, c.height - margin * 2);
+    }
+
+    for (let row = 0; row < nWaves; row++) {
+      const baseY = waveSpacing * (row + 1);
+      const rowOffset = row * 8;
+      const startX = Math.max(4, frontX - tailLen - rowOffset);
+      const endX = Math.min(frontX - rowOffset, plateX - 8);
+      if (endX < 4) continue;
+
+      ctx.beginPath();
+      ctx.strokeStyle = colStr;
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.85;
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = `rgba(${col.r},${col.g},${col.b},0.5)`;
+      for (let x = startX; x < endX; x++) {
+        const y = baseY + Math.sin((x - time * 2) * k) * amp;
+        x === startX ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Glowing wave front with fade
+    let anyVisible = false;
+    for (let r = 0; r < nWaves; r++) {
+      const rOff = r * 8;
+      const eX = Math.min(frontX - rOff, plateX - 8);
+      const sX = Math.max(4, frontX - tailLen - rOff);
+      if (eX > 4 && sX < plateX - 8) { anyVisible = true; break; }
+    }
+    if (anyVisible) glowFade = 1.0; else glowFade *= 0.94;
+
+    if (frontX > 0 && glowFade > 0.01) {
+      const frontActual = Math.min(frontX, plateX - 6);
+      const grad = ctx.createLinearGradient(frontActual - 30, 0, frontActual, 0);
+      grad.addColorStop(0, `rgba(${col.r},${col.g},${col.b},0)`);
+      grad.addColorStop(1, `rgba(${col.r},${col.g},${col.b},${0.3 * glowFade})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(frontActual - 30, margin, 30, c.height - margin * 2);
+
+      ctx.strokeStyle = `rgba(${col.r},${col.g},${col.b},${0.7 * glowFade})`;
+      ctx.lineWidth = 2.5;
+      ctx.shadowBlur = 14 * glowFade;
+      ctx.shadowColor = `rgba(${col.r},${col.g},${col.b},${glowFade})`;
+      ctx.beginPath();
+      ctx.moveTo(frontActual, margin);
+      ctx.lineTo(frontActual, c.height - margin);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function isWaveOnScreen() {
+    for (let r = 0; r < nWaves; r++) {
+      const rOff = r * 8;
+      const eX = Math.min(waveFrontX - rOff, plateX - 8);
+      const sX = Math.max(4, waveFrontX - 300 - rOff);
+      if (eX > 4 && sX < plateX - 8) return true;
+    }
+    return false;
+  }
+
+  function isHitting() {
+    return waveFrontX >= plateX - 6 && isWaveOnScreen();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    drawMetalPlate(ctx, c);
+
+    waveFrontX += waveSpeed;
+    drawColorWave(ctx, waveFrontX, frame);
+
+    // Emit electrons while wave hits plate (only if above threshold)
+    // More brightness (more waves) = more electrons emitted (shorter interval)
+    const emitInterval = Math.max(3, Math.round(18 / nWaves));
+    if (willWork && isHitting() && frame % emitInterval === 0) {
+      const ey = waveSpacing * (1 + Math.floor(Math.random() * nWaves));
+      electrons.push({
+        x: plateX + 15,
+        y: ey + (Math.random() - 0.5) * 20,
+        vx: 0.5 + (colorVal - threshold) * 0.15,
+        vy: (Math.random() - 0.5) * 1.6
+      });
+    }
+
+    let allGone = electrons.length === 0;
+    if (electrons.length > 0) allGone = true;
+    electrons.forEach(e => {
+      e.x += e.vx;
+      e.y += e.vy;
+      if (e.x < c.width + 20 && e.y > -20 && e.y < c.height + 20) {
+        allGone = false;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#66ffaa';
+        drawElectron(ctx, e.x, e.y, 9);
+        ctx.shadowBlur = 0;
+      }
+    });
+
+    frame++;
+    const waveGone = !isWaveOnScreen() && waveFrontX > plateX && glowFade < 0.01;
+    if (waveGone && allGone && electrons.length > 0) return;
+    if (!willWork && waveGone) return;
+    if (frame < 600) exp2WaveAnim = requestAnimationFrame(animate);
+  }
+  animate();
+
+  const resEl = document.getElementById('exp2WaveResult');
+  if (willWork) {
+    const speed = colorVal >= 85 ? 'VERY FAST' : colorVal >= 70 ? 'fast' : 'moderate speed';
+    const bLabel = brightness >= 5 ? 'many' : brightness >= 3 ? 'some' : 'few';
+    resEl.innerHTML = `<span style="color:var(--electron-green)">${col.name} light → ${bLabel} electrons at ${speed}! Brighter = more electrons, higher frequency = faster.</span>`;
+  } else {
+    resEl.innerHTML = `<span style="color:var(--warning-red)">${col.name} light → No electrons! Frequency too low, no matter how bright!</span>`;
+  }
+}
+
+function resetExp2Wave() {
+  if (exp2WaveAnim) cancelAnimationFrame(exp2WaveAnim);
+  initExp2Wave();
+  document.getElementById('exp2WaveResult').textContent = 'Try different colours and brightness levels!';
+}
+
+// ============ EXPERIMENT 3: Wave vs Photon (wave moves RIGHT) ============
+let exp3Anim = null;
+function initExp3() {
+  const c = document.getElementById('exp3Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Click a button to visualise light', c.width / 2, c.height / 2);
+}
+
+function runExp3Wave() {
+  const c = document.getElementById('exp3Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  let frame = 0;
+  if (exp3Anim) cancelAnimationFrame(exp3Anim);
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    const midY = c.height / 2;
+    const eAmp = 45;
+    const bAmp = 22;
+    const waveK = 0.04;
+    const speed = 2;
+    const barStep = 18;
+
+    // Propagation axis
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1;
+    ctx.moveTo(0, midY);
+    ctx.lineTo(c.width, midY);
+    ctx.stroke();
+
+    // --- E field: VERTICAL oscillation (solid, blue) ---
+    // Vertical field bars
+    ctx.strokeStyle = '#00b4ff';
+    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = 0.4;
+    for (let x = 0; x < c.width; x += barStep) {
+      const eVal = Math.sin((x - frame * speed) * waveK) * eAmp;
+      ctx.beginPath();
+      ctx.moveTo(x, midY);
+      ctx.lineTo(x, midY + eVal);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // Smooth E wave curve
+    ctx.beginPath();
+    ctx.strokeStyle = '#00b4ff';
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#00b4ff';
+    for (let x = 0; x < c.width; x++) {
+      const y = midY + Math.sin((x - frame * speed) * waveK) * eAmp;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // --- B field: isometric perspective (horizontal oscillation shown with depth) ---
+    // The B field oscillates perpendicular to E (into/out of screen).
+    // We show it with isometric perspective: displaced right when "far", left when "close".
+    const bDepth = bAmp * 1.4;  // horizontal displacement (bigger amplitude)
+    const bVert = bAmp * 0.5;  // vertical offset for depth illusion
+    ctx.strokeStyle = '#00e0a0';
+    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = 0.35;
+    for (let x = 0; x < c.width; x += barStep) {
+      const bVal = Math.cos((x - frame * speed) * waveK);
+      ctx.beginPath();
+      ctx.moveTo(x, midY);
+      ctx.lineTo(x + bVal * bDepth, midY + bVal * bVert);
+      ctx.stroke();
+    }
+
+    // Smooth B wave curve (dashed, isometric perspective)
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let x = 0; x < c.width; x++) {
+      const bVal = Math.cos((x - frame * speed) * waveK);
+      const bx = x + bVal * bDepth;
+      const by = midY + bVal * bVert;
+      x === 0 ? ctx.moveTo(bx, by) : ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1.0;
+
+    // Labels
+    ctx.fillStyle = '#00b4ff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('E (Electric field)', 10, midY - eAmp - 8);
+    ctx.fillStyle = '#00e0a0';
+    ctx.globalAlpha = 0.7;
+    ctx.fillText('B (Magnetic field) \u21C6', 10, midY + eAmp + 18);
+    ctx.globalAlpha = 1.0;
+
+    // Top label
+    ctx.fillStyle = '#a0b4cc';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Classical view: light as a continuous electromagnetic wave', c.width / 2, 22);
+
+    frame++;
+    exp3Anim = requestAnimationFrame(animate);
+  }
+  animate();
+  document.getElementById('exp3Result').innerHTML = 'Classical physics: light is a <span style="color:#00b4ff">smooth, continuous electromagnetic wave</span>';
+}
+
+function runExp3Photon() {
+  const c = document.getElementById('exp3Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  let frame = 0;
+  if (exp3Anim) cancelAnimationFrame(exp3Anim);
+
+  let photons = [];
+  for (let i = 0; i < 10; i++) {
+    photons.push({
+      x: Math.random() * c.width,
+      y: c.height / 2 + (Math.random() - 0.5) * 60,
+      baseX: Math.random() * c.width,
+      speed: 1.5 + Math.random()
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    photons.forEach(p => {
+      p.x = (p.baseX + frame * p.speed) % (c.width + 40) - 20;
+
+      const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 14);
+      gradient.addColorStop(0, 'rgba(0,180,255,0.8)');
+      gradient.addColorStop(0.5, 'rgba(0,180,255,0.2)');
+      gradient.addColorStop(1, 'rgba(0,180,255,0)');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#00d4ff';
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(0,180,255,0.6)';
+      ctx.font = '9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('\u03B3', p.x, p.y - 10);
+    });
+
+    ctx.fillStyle = '#a0b4cc';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText("Einstein's view: light as individual photons (energy packets)", c.width / 2, 22);
+
+    frame++;
+    exp3Anim = requestAnimationFrame(animate);
+  }
+  animate();
+  document.getElementById('exp3Result').innerHTML = 'Einstein: light is made of <span style="color:#00d4ff">individual photons</span>, each with quantised energy';
+}
+
+// ============ EXPERIMENT 4: One photon, one electron ============
+let exp4Anim = null;
+function initExp4() {
+  const c = document.getElementById('exp4Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  drawExp4Static(ctx, c);
+}
+
+function updateEnergyLabel() {
+  const val = parseInt(document.getElementById('photonEnergySlider').value);
+  const label = val < 33 ? 'Low' : val < 66 ? 'Medium' : 'High';
+  document.getElementById('energyLabel').textContent = label;
+  document.getElementById('energyLabel').style.color = val < 50 ? 'var(--warning-red)' : 'var(--electron-green)';
+}
+
+function drawExp4Static(ctx, c) {
+  ctx.clearRect(0, 0, c.width, c.height);
+  const plateX = c.width * 0.55;
+  ctx.fillStyle = '#667788';
+  ctx.fillRect(plateX, 20, 14, c.height - 40);
+  ctx.fillStyle = '#889aaa';
+  ctx.fillRect(plateX + 3, 20, 3, c.height - 40);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Energy Barrier', plateX + 7, c.height - 8);
+  // Electron sitting on surface
+  drawElectron(ctx, plateX + 7, c.height / 2, 8);
+}
+
+function runExp4() {
+  const c = document.getElementById('exp4Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+
+  const energy = parseInt(document.getElementById('photonEnergySlider').value);
+  const plateX = c.width * 0.55;
+  const threshold = 45;
+  const willWork = energy >= threshold;
+
+  const r = Math.max(0, 255 - energy * 2.5);
+  const b = Math.min(255, energy * 2.5);
+  const photonColor = `rgb(${r},0,${b})`;
+
+  let photon = { x: 30, y: c.height / 2, hit: false };
+  let electron = null;
+  let frame = 0;
+
+  if (exp4Anim) cancelAnimationFrame(exp4Anim);
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    // Draw barrier
+    ctx.fillStyle = '#667788';
+    ctx.fillRect(plateX, 20, 14, c.height - 40);
+    ctx.fillStyle = '#889aaa';
+    ctx.fillRect(plateX + 3, 20, 3, c.height - 40);
+
+    if (!photon.hit) {
+      photon.x += 2;
+      if (photon.x >= plateX - 8) {
+        photon.hit = true;
+        photon.hitFrame = frame;
+        if (willWork) {
+          electron = { x: plateX + 25, y: c.height / 2, vx: 0.5 + (energy - threshold) * 0.15, vy: 0 };
+        }
+      }
+      if (!photon.hit) drawEMWavePhoton(ctx, photon.x, photon.y, frame, photonColor, 14, 30);
+    } else if (!willWork) {
+      drawElectron(ctx, plateX + 7, c.height / 2, 8);
+      ctx.fillStyle = '#E74C3C';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('\u2717', plateX + 7, c.height / 2 - 20);
+      ctx.font = '10px sans-serif';
+      ctx.fillText('Blocked!', plateX + 7, c.height / 2 + 24);
+    }
+
+    if (electron) {
+      electron.x += electron.vx;
+      if (electron.x < c.width + 20) {
+        drawElectron(ctx, electron.x, electron.y, 8);
+        ctx.fillStyle = '#2ECC71';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('\u2713', electron.x, electron.y - 18);
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Free!', electron.x, electron.y + 22);
+      }
+    }
+
+    frame++;
+    // Stop when electron leaves viewport
+    if (electron && electron.x > c.width + 20) return;
+    // For blocked: wait until photon hits plate, then show result for 60 frames
+    if (!willWork && photon.hit && frame - photon.hitFrame > 60) return;
+    if (frame < 400) exp4Anim = requestAnimationFrame(animate);
+  }
+  animate();
+
+  const resEl = document.getElementById('exp4Result');
+  if (willWork) {
+    resEl.innerHTML = '<span style="color:var(--electron-green)">Photon had enough energy &rarr; Electron escapes! Speed depends on extra energy.</span>';
+  } else {
+    resEl.innerHTML = '<span style="color:var(--warning-red)">Photon didn\'t have enough energy &rarr; Electron stays trapped. Need a higher frequency!</span>';
+  }
+}
+
+function resetExp4() {
+  if (exp4Anim) cancelAnimationFrame(exp4Anim);
+  initExp4();
+  document.getElementById('exp4Result').textContent = 'Adjust photon energy and fire it at the metal!';
+}
+
+// ============ EXPERIMENT 5: Work Function ============
+function drawExp5() {
+  const c = document.getElementById('exp5Canvas');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = c.offsetHeight;
+
+  const energy = parseInt(document.getElementById('wfEnergySlider').value);
+  const barrier = parseInt(document.getElementById('metalSelect').value);
+
+  const barHeight = c.height - 60;
+  const barWidth = 45;
+  const startX = c.width * 0.1;
+  const gap = c.width * 0.3;
+
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  // Photon energy bar
+  const eHeight = (energy / 100) * barHeight;
+  ctx.fillStyle = 'rgba(0,180,255,0.15)';
+  ctx.fillRect(startX, 30, barWidth, barHeight);
+  ctx.fillStyle = `hsl(${200 + energy * 0.6}, 80%, 55%)`;
+  ctx.fillRect(startX, 30 + barHeight - eHeight, barWidth, eHeight);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Photon Energy', startX + barWidth / 2, c.height - 5);
+  ctx.fillText('(hf)', startX + barWidth / 2, 22);
+
+  // Barrier bar
+  const bHeight = (barrier / 100) * barHeight;
+  ctx.fillStyle = 'rgba(200,169,81,0.15)';
+  ctx.fillRect(startX + gap, 30, barWidth, barHeight);
+  ctx.fillStyle = '#C8A951';
+  ctx.fillRect(startX + gap, 30 + barHeight - bHeight, barWidth, bHeight);
+  ctx.fillStyle = '#a0b4cc';
+  ctx.fillText('Work Function', startX + gap + barWidth / 2, c.height - 5);
+  ctx.fillText('(W)', startX + gap + barWidth / 2, 22);
+
+  // Barrier threshold line
+  const threshY = 30 + barHeight - bHeight;
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = 'rgba(200,169,81,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(startX - 10, threshY);
+  ctx.lineTo(startX + gap + barWidth + 10, threshY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Result area
+  const resultX = startX + gap * 2;
+  const excess = energy - barrier;
+
+  if (excess > 0) {
+    const keHeight = (excess / 100) * barHeight;
+    ctx.fillStyle = 'rgba(46,204,113,0.15)';
+    ctx.fillRect(resultX, 30, barWidth, barHeight);
+    ctx.fillStyle = '#2ECC71';
+    ctx.fillRect(resultX, 30 + barHeight - keHeight, barWidth, keHeight);
+    ctx.fillStyle = '#2ECC71';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('Kinetic Energy', resultX + barWidth / 2, c.height - 5);
+    ctx.fillText('(KE)', resultX + barWidth / 2, 22);
+
+    ctx.fillStyle = '#2ECC71';
+    ctx.font = '20px sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('\u2192 e\u207B \u2713', resultX + barWidth + 12, c.height / 2);
+    ctx.textBaseline = 'alphabetic';
+
+    document.getElementById('exp5Result').innerHTML = '<span style="color:var(--electron-green)">Electron escapes with kinetic energy! KE = hf \u2212 W</span>';
+  } else {
+    ctx.fillStyle = 'rgba(231,76,60,0.15)';
+    ctx.fillRect(resultX, 30, barWidth, barHeight);
+    ctx.fillStyle = '#E74C3C';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('No Escape', resultX + barWidth / 2, c.height - 5);
+    ctx.font = '24px sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('\u2717', resultX + barWidth / 2, c.height / 2);
+    ctx.textBaseline = 'alphabetic';
+
+    document.getElementById('exp5Result').innerHTML = '<span style="color:var(--warning-red)">Not enough energy! Photon energy < Work function. No electron escapes.</span>';
+  }
+
+  // Comparison symbol
+  ctx.fillStyle = '#a0b4cc';
+  ctx.font = '18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(excess >= 0 ? '\u2265' : '<', startX + gap / 2 + barWidth / 2, c.height / 2);
+  ctx.textBaseline = 'alphabetic';
+}
+
+// ============ INIT ============
+document.getElementById('progressBar').style.width = `${(1 / totalSlides) * 100}%`;
+updateExp2Color();
+updateExp2WaveColor();
+updateEnergyLabel();
+</script>
+</body>
+</html>
